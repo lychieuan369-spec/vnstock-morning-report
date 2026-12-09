@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install dependencies
-        run: pip install vnstock>=3.0.0 yfinance>=0.2.0 pandas>=2.0.0 numpy>=1.24.0 requests>=2.31.0
+        run: pip install yfinance>=0.2.0 pandas>=2.0.0 numpy>=1.24.0 requests>=2.31.0
       - name: Run weekly trend report
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

@@ -23,12 +23,11 @@ def send_telegram(text):
 def fetch_intraday(symbol):
     """Fetch today's intraday 1H data — phiên sáng 9:00-11:30."""
     try:
-        from vnstock import Vnstock
-        stock = Vnstock().stock(symbol=symbol, source='KBS')
+        from vn_data import fetch_history
         # Fetch last 2 days of 1H data
         end = TODAY.strftime('%Y-%m-%d')
         start = (TODAY - timedelta(days=2)).strftime('%Y-%m-%d')
-        df = stock.quote.history(start=start, end=end, interval='1H')
+        df = fetch_history(symbol, start, end, interval='1H')
         if df is None or df.empty:
             return None
         df.columns = [c.lower() for c in df.columns]

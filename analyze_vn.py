@@ -205,18 +205,12 @@ def add_indicators(df: pd.DataFrame) -> pd.DataFrame:
 # Data fetching
 # ---------------------------------------------------------------------------
 def fetch_vnstock(ticker: str, start: str, end: str, resolution: str = "1D") -> pd.DataFrame:
-    """Fetch from vnstock library."""
+    """Fetch VN market data (VNDirect API via vn_data; vnstock was removed from PyPI)."""
     try:
-        from vnstock import stock_historical_data
-        df = stock_historical_data(
-            symbol=ticker,
-            start_date=start,
-            end_date=end,
-            resolution=resolution,
-            type="stock" if ticker not in ("VNINDEX",) else "index",
-        )
+        from vn_data import fetch_history
+        df = fetch_history(ticker, start, end, interval=resolution)
         if df is None or df.empty:
-            raise ValueError("Empty result from vnstock")
+            raise ValueError("Empty result from VNDirect")
         # Normalize columns
         col_map = {}
         for c in df.columns:
@@ -260,7 +254,7 @@ def fetch_yfinance(ticker: str, start: str, end: str, interval: str = "1d") -> p
 
 
 def fetch_data(ticker: str, start: str, end: str, timeframe: str = "1d") -> pd.DataFrame:
-    """Try vnstock first, fallback to yfinance."""
+    """Try VNDirect first, fallback to yfinance."""
     resolution_map = {"1d": "1D", "1h": "1H", "1w": "1W"}
     yf_interval_map = {"1d": "1d", "1h": "1h", "1w": "1wk"}
     resolution = resolution_map.get(timeframe, "1D")
@@ -270,10 +264,10 @@ def fetch_data(ticker: str, start: str, end: str, timeframe: str = "1d") -> pd.D
 
     try:
         df = fetch_vnstock(vn_ticker, start, end, resolution)
-        print(f"  {green('✓')} Data fetched via vnstock ({len(df)} candles)")
+        print(f"  {green('✓')} Data fetched via VNDirect ({len(df)} candles)")
         return df
     except Exception as e1:
-        print(f"  {yellow('!')} vnstock failed ({e1}), trying yfinance...")
+        print(f"  {yellow('!')} VNDirect failed ({e1}), trying yfinance...")
 
     try:
         yf_ticker = "^VNINDEX" if vn_ticker == "VNINDEX" else vn_ticker
@@ -283,9 +277,9 @@ def fetch_data(ticker: str, start: str, end: str, timeframe: str = "1d") -> pd.D
     except Exception as e2:
         raise RuntimeError(
             f"All data sources failed.\n"
-            f"  vnstock: {e1}\n"
+            f"  VNDirect: {e1}\n"
             f"  yfinance: {e2}\n\n"
-            f"Install vnstock: pip install vnstock>=3.0.0"
+            f"Check network access to dchart-api.vndirect.com.vn"
         )
 
 

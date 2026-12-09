@@ -26,12 +26,11 @@ def send_telegram(text):
         print(f"[ERROR] Telegram send failed: {e}")
 
 def fetch_vnstock(symbol, data_type='stock'):
-    sources = ['VCI', 'KBS'] if data_type == 'index' else ['KBS', 'VCI']
+    sources = ['VNDirect']  # vnstock was removed from PyPI; see vn_data.py
     for source in sources:
         try:
-            from vnstock import Vnstock
-            stock = Vnstock().stock(symbol=symbol, source=source)
-            df = stock.quote.history(start=START_DATE, end=END_DATE, interval='1D')
+            from vn_data import fetch_history
+            df = fetch_history(symbol, START_DATE, END_DATE, interval='1D')
             if df is None or df.empty:
                 print(f"[WARN] No data for {symbol} from {source}")
                 continue
